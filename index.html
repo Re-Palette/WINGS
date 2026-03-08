@@ -559,16 +559,69 @@
   .footer-school { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; }
   .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 1rem; }
 
-  /* ===== RESPONSIVE ===== */
+  /* ===== RESPONSIVE / MOBILE ===== */
   @media (max-width: 768px) {
+    /* NAV → ハンバーガーメニュー */
+    nav { padding: 0.7rem 1.2rem; }
+    .nav-links { display: none; flex-direction: column; gap: 0; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,30,0.97); z-index: 999; justify-content: center; align-items: center; }
+    .nav-links.open { display: flex; }
+    .nav-links li { width: 100%; text-align: center; }
+    .nav-links a { font-size: 1.3rem; padding: 1rem 0; display: block; letter-spacing: 3px; border-bottom: 1px solid rgba(255,184,0,0.1); }
+    .hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; padding: 6px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--gold); transition: all 0.3s; border-radius: 2px; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* HERO */
+    #home { min-height: 100svh; }
     .hero-photo { display: none; }
-    .hero-content { max-width: 100%; padding: 7rem 1.5rem 3rem; }
-    .about-grid, .contact-grid { grid-template-columns: 1fr; }
-    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-    .gallery-item:first-child { grid-row: span 1; }
-    nav { padding: 0.7rem 1rem; }
-    .nav-links { gap: 1rem; }
-    .nav-links a { font-size: 0.75rem; }
+    .hero-content { max-width: 100%; padding: 6rem 1.4rem 3rem; }
+    .hero-title { font-size: clamp(4.5rem, 22vw, 7rem); letter-spacing: 4px; }
+    .hero-sub { font-size: 0.75rem; letter-spacing: 2px; }
+    .hero-school { font-size: 0.8rem; }
+    .hero-tagline { font-size: 0.95rem; }
+    .hero-btns { flex-direction: column; gap: 0.8rem; }
+    .btn-primary, .btn-secondary { text-align: center; padding: 0.9rem 1.5rem; font-size: 0.9rem; }
+
+    /* SECTIONS */
+    section { padding: 4rem 1.2rem; }
+    .section-title { font-size: clamp(2rem, 8vw, 3rem); }
+
+    /* ABOUT */
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+
+    /* ACHIEVEMENTS */
+    .achievements-list { grid-template-columns: 1fr; }
+
+    /* SCHEDULE */
+    .schedule-grid { grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .schedule-card { padding: 0.8rem 0.4rem; }
+    .day-name { font-size: 1.5rem; }
+    .day-jp { font-size: 0.65rem; }
+    .day-hours { font-size: 0.7rem; margin-top: 0.4rem; }
+    .schedule-venue { flex-direction: column; text-align: center; }
+
+    /* MEMBERS */
+    .members-grid { grid-template-columns: 1fr; }
+
+    /* GALLERY */
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 180px 180px 180px; }
+    .gallery-item:first-child { grid-row: span 1; grid-column: span 2; }
+
+    /* TIMELINE */
+    .timeline { padding-left: 1.5rem; }
+
+    /* CONTACT */
+    .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .sns-links { flex-wrap: wrap; }
+  }
+
+  /* ハンバーガーはPCでは非表示 */
+  .hamburger { display: none; }
+  @media (max-width: 768px) {
+    .hamburger { display: flex; }
   }
 </style>
 </head>
@@ -577,7 +630,10 @@
 <!-- NAV -->
 <nav>
   <a class="nav-logo" href="#home">WINGS<span>.</span></a>
-  <ul class="nav-links">
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="メニュー">
+    <span></span><span></span><span></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
     <li><a href="#about">チームについて</a></li>
     <li><a href="#achievements">成績</a></li>
     <li><a href="#schedule">活動</a></li>
@@ -890,5 +946,47 @@
   <div class="footer-copy">© 2024 WINGS Cheerleading Team, Haneda Kokusai High School</div>
 </footer>
 
-</body>
+<script>
+  // ===== デバイス判別 =====
+  const isMobile = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)
+    || window.innerWidth <= 768;
+
+  if (isMobile) {
+    document.documentElement.setAttribute('data-device', 'mobile');
+    console.log('📱 モバイル表示');
+  } else {
+    document.documentElement.setAttribute('data-device', 'pc');
+    console.log('🖥️ PC表示');
+  }
+
+  // ===== ハンバーガーメニュー =====
+  function toggleMenu() {
+    const nav = document.getElementById('navLinks');
+    const btn = document.getElementById('hamburger');
+    nav.classList.toggle('open');
+    btn.classList.toggle('open');
+    // 開いたときは背景スクロール禁止
+    document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : '';
+  }
+
+  // リンクをタップしたらメニューを閉じる
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // 画面リサイズ時にPC幅になったらメニューをリセット
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
+</script>
+
+
 </html>
